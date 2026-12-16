@@ -92,6 +92,40 @@ do
   -- Enable faster startup by caching compiled Lua modules
   vim.loader.enable()
 
+  -- Redefine highlight for status line
+  local statusline_hl = {
+    MiniStatuslineModeNormal = { fg = '#121212', bg = '#A0C980', bold = true },
+    MiniStatuslineModeInsert = { fg = '#121212', bg = '#80A665', bold = true },
+    MiniStatuslineModeVisual = { fg = '#121212', bg = '#89B8C2', bold = true },
+    MiniStatuslineModeReplace = { fg = '#121212', bg = '#CB7676', bold = true },
+    MiniStatuslineModeCommand = { fg = '#121212', bg = '#E6CC77', bold = true },
+    MiniStatuslineModeOther = { fg = '#121212', bg = '#D4976C', bold = true },
+
+    MiniStatuslineDevinfo = { fg = '#A0ADA0', bg = '#1C1C1C' },
+    MiniStatuslineFilename = { fg = '#D4D4D4', bg = '#1C1C1C' },
+    MiniStatuslineFileinfo = { fg = '#A0ADA0', bg = '#1C1C1C' },
+    MiniStatuslineInactive = { fg = '#858585', bg = '#1C1C1C' },
+  }
+
+  local function apply_statusline_highlights()
+    for group, colors in pairs(statusline_hl) do
+      vim.api.nvim_set_hl(
+        0,
+        group,
+        vim.tbl_extend('force', colors, {
+          reverse = false,
+          nocombine = true,
+        })
+      )
+    end
+  end
+
+  apply_statusline_highlights()
+
+  vim.api.nvim_create_autocmd('ColorScheme', {
+    callback = apply_statusline_highlights,
+  })
+
   -- Set <space> as the leader key
   -- See `:help mapleader`
   --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
@@ -558,6 +592,14 @@ do
 
   -- See `:help telescope` and `:help telescope.setup()`
   require('telescope').setup {
+    defaults = {
+      mappings = {
+        i = {
+          ['<C-j>'] = require('telescope.actions').move_selection_next,
+          ['<C-k>'] = require('telescope.actions').move_selection_previous,
+        },
+      },
+    },
     -- You can put your default mappings / updates / etc. in here
     --  All the info you're looking for is in `:help telescope.setup()`
     --
@@ -686,6 +728,12 @@ do
   vim.pack.add { gh 'j-hui/fidget.nvim' }
   require('fidget').setup {}
 
+  vim.api.nvim_set_hl(0, 'BlinkCmpMenuSelection', {
+    bg = '#80a665',
+    fg = '#000000',
+    bold = true,
+  })
+
   --  This function gets run when an LSP attaches to a particular buffer.
   --    That is to say, every time a new file is opened that is associated with
   --    an lsp (for example, opening `main.rs` is associated with `rust_analyzer`) this
@@ -754,6 +802,7 @@ do
     end,
   })
 
+  local vue_path = vim.fn.stdpath 'data' .. '/mason/packages/vue-language-server/node_modules/@vue/language-server'
   -- Enable the following language servers
   --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
   --  See `:help lsp-config` for information about keys and how to configure
@@ -771,6 +820,30 @@ do
     -- rust_analyzer = {},
 
     stylua = {}, -- Used to format Lua code
+
+    vtsls = {
+      filetypes = {
+        'typescript',
+        'javascript',
+        'javascriptreact',
+        'typescriptreact',
+        'vue',
+      },
+      settings = {
+        vtsls = {
+          tsserver = {
+            globalPlugins = {
+              {
+                name = '@vue/typescript-plugin',
+                location = vue_path,
+                languages = { 'vue' },
+                configNamespace = 'typescript',
+              },
+            },
+          },
+        },
+      },
+    },
 
     -- Special Lua Config, as recommended by neovim help docs
     lua_ls = {
@@ -894,8 +967,8 @@ do
   --    See the README about individual language/framework/plugin snippets:
   --    https://github.com/rafamadriz/friendly-snippets
   --
-  -- vim.pack.add { gh 'rafamadriz/friendly-snippets' }
-  -- require('luasnip.loaders.from_vscode').lazy_load()
+  vim.pack.add { gh 'rafamadriz/friendly-snippets' }
+  require('luasnip.loaders.from_vscode').lazy_load()
 
   -- [[ Autocomplete Engine ]]
   vim.pack.add { { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' } }
