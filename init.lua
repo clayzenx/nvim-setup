@@ -1000,7 +1000,7 @@ do
       ['<C-j>'] = { 'select_next', 'fallback' },
       ['<C-k>'] = { 'select_prev', 'fallback' },
       ['<C-l>'] = { 'select_and_accept' },
-      ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation' },
+      ['<C-d>'] = { 'show', 'show_documentation', 'hide_documentation' },
 
       -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
       --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
